@@ -1,0 +1,66 @@
+<div class="column gap-1">
+    <!-- Add Product Button-->
+<!--      <button
+        type="button"
+        pButton
+        icon="pi pi-plus"
+        (click)="toggleAddPopup()"
+        label="Add Product">
+    </button> -->
+
+    <!-- Products Section -->
+<!--     <div class="row wrap gap-1 space-between">
+        <app-product 
+        *ngFor="let product of products" 
+        [product]="product" 
+        (edit)="toggleEditPopup($event)"
+        (delete)="toggleDeletePopup($event)"
+        ></app-product>
+    </div> -->
+
+    <p-table [value]="books" [tableStyle]="{ 'min-width': '10rem' }">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Memory</th>
+                <th>Principle</th>
+                <th>Requirement</th>
+                <th>Era</th>
+                <th>Notes</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-book>
+            <tr>
+                <td>{{ book.BookID }}</td>
+                <td>{{ book.Title }}</td>
+                <td></td>
+                <td><img src="/assets/images/Principles/{{book.principle}}.png" width="50" onerror="this.onerror=null;this.src='/assets/images/Principles/unknown.png'"/></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+    <!-- Paginator -->
+    <p-paginator 
+    [rows]="rows" 
+    [totalRecords]="totalRecords" 
+    [rowsPerPageOptions]="[5, 10, 20]"
+    (onPageChange)="onPageChange($event)" 
+    #paginator/>
+</div>
+
+<app-edit-popup
+[product]="selectedProduct"
+[(display)]="displayEditPopup"
+(confirm)="onConfirmEdit($event)"
+header="Edit Product"
+/>
+
+<app-edit-popup 
+[(display)]="displayAddPopup"
+(confirm)="onConfirmAdd($event)"
+header="Add Product"
+
+/>
