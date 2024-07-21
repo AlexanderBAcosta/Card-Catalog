@@ -62,11 +62,11 @@ export interface Books {
 }
 
 export interface Book {
-  BookID: number;
+  bookID: number;
   title: string;
   memory: string;
   principle: string;
-  requirement: number;
+  requirement: string;
   era: string;
   notes: string;
 }

@@ -1,3 +1,9 @@
+<p-toast/>
+<app-book-edit 
+[(display)]=showBookEditor
+[book]=editThisBook
+(confirm)=editBook($event)/>
+
 <div class="column gap-1">
     <!-- Add Product Button-->
 <!--      <button
@@ -18,6 +24,60 @@
         ></app-product>
     </div> -->
 
+    <!-- Add Book Section-->
+    <div >
+        <p-floatLabel style="float:left" >
+            <input id="title" type="text" pInputText [(ngModel)]="newBook.title" />
+            <label for="title">Title</label>
+        </p-floatLabel>
+        <span style="float: left;">
+            <p-dropdown 
+                [options]="memories" 
+                [(ngModel)]="newBook.memory" 
+                placeholder="Memory"
+                />
+        </span>
+        <span style="float: left;">
+            <p-dropdown 
+                [options]="principles" 
+                [(ngModel)]="newBook.principle" 
+                placeholder="Principle" >
+                <ng-template let-principle pTemplate="item">
+                    <div class="flex align-items-center">
+                        <img [src]="'/assets/images/Principles/'+ principle.toLowerCase() + '.png'" width="20"/>
+                        <span>  {{principle}}</span>
+                    </div>
+                </ng-template>
+            </p-dropdown>
+        </span>
+        <p-floatLabel style="float:left">
+            <input id="requirement" type="text" pInputText [(ngModel)]="newBook.requirement" />
+            <label for="requirement">Strength of Principle</label>
+        </p-floatLabel>
+        <span style="float: left;">
+            <p-dropdown 
+                [options]="eras" 
+                [(ngModel)]="newBook.era" 
+                placeholder="Period" >
+                <ng-template let-era pTemplate="item">
+                    <div class="flex align-items-center">
+                        <img [src]="'/assets/images/Eras/'+ era.toLowerCase() + '.png'" width="20"/>
+                        <span>  {{era}}</span>
+                    </div>
+                </ng-template>
+            </p-dropdown>
+        </span>
+        <p-floatLabel style="float:left">
+            <input id="notes" type="text" pInputText [(ngModel)]="newBook.notes" />
+            <label for="notes">Notes</label>
+        </p-floatLabel>
+
+        <p-button label="Add New" (onClick)="addBook()" />
+
+    </div>
+
+    <!-- Book List -->
+
     <p-table [value]="books" [tableStyle]="{ 'min-width': '10rem' }">
         <ng-template pTemplate="header">
             <tr>
@@ -26,21 +86,31 @@
                 <th>Memory</th>
                 <th>Principle</th>
                 <th>Requirement</th>
-                <th>Era</th>
-                <th>Notes</th>
+                <th>Period</th>
+                <th style="width:40%">Notes</th>
             </tr>
         </ng-template>
         <ng-template pTemplate="body" let-book>
             <tr>
-                <td>{{ book.BookID }}</td>
-                <td>{{ book.Title }}</td>
-                <td></td>
-                <td><img src="/assets/images/Principles/{{book.principle}}.png" width="50" onerror="this.onerror=null;this.src='/assets/images/Principles/unknown.png'"/></td>
-                <td></td>
-                <td></td>
+                <td>{{ book.bookID }}</td>
+                <td><p-button label="{{book.title}}" [text]="true" (click)="openBookEditor(book)"/></td>
+                <td [pTooltip]="tooltipContent" tooltipPosition="top" (mouseenter)="memoryHover(book)">
+                    <div class="memTop">
+                        <img src='/assets/images/Principles/unknown.png' width = 30/>
+                    </div>
+                {{ book.memory }}</td>
+                <td><img src="/assets/images/Principles/{{book.principle}}.png" width="40" onerror="this.onerror=null;this.src='/assets/images/Principles/unknown.png'"/></td>
+                <td> {{book.requirement}} </td>
+                <td> {{book.era}} </td>
+                <td> {{book.notes}} </td>
             </tr>
         </ng-template>
     </p-table>
+
+    <ng-template #tooltipContent >
+        <img src="/assets/images/Principles/edge.png" width="20" onerror="this.onerror=null;this.src='/assets/images/Principles/unknown.png'"/>
+        <span>{{hoverText}}</span>
+    </ng-template>
 
     <!-- Paginator -->
     <p-paginator 

@@ -21,8 +21,9 @@ import { ButtonModule } from 'primeng/button';
 })
 export class EditPopupComponent {
   @Input() display: boolean = false;
-  @Output() displayChange = new EventEmitter<boolean>();
   @Input() header!: string;
+  @Output() displayChange = new EventEmitter<boolean>();
+  @Output() confirm = new EventEmitter<any>();
 
   @Input() product: Product = {
     name: '',
@@ -30,8 +31,6 @@ export class EditPopupComponent {
     price: '',
     rating: 0,
   };
-
-  @Output() confirm = new EventEmitter<any>();
 
   onConfirm() {
     this.confirm.emit(this.product);

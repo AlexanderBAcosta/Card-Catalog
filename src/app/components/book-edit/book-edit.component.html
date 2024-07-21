@@ -1,0 +1,62 @@
+<p-dialog 
+    header = "Edit Book"
+    [(visible)]="display" 
+    [modal]="true" 
+    [closable]="true"
+    [style]="{ height: '50rem' }" 
+    (onHide)="onCancel()">
+    
+
+    <div class="column gap-1">
+        <p-floatLabel class="row gap-05" style="margin-top: 8%;" >
+            <input id="title" type="text" pInputText [(ngModel)]="book.title" />
+            <label for="title">Title</label>
+        </p-floatLabel>
+        
+        <p-floatLabel class="row gap-05" style="margin-top: 5%;" >
+            <input id="memory" type="text" pInputText [(ngModel)]="book.memory" />
+            <label for="memory">Memory</label>
+        </p-floatLabel>
+
+        <div class="row gap-05">
+            <p-dropdown 
+                [options]="principles" 
+                [(ngModel)]="book.principle" 
+                placeholder="Principle" >
+                <ng-template let-principle pTemplate="item">
+                    <div class="flex align-items-center">
+                        <img [src]="'/assets/images/Principles/'+ principle.toLowerCase() + '.png'" width="20"/>
+                        <span>  {{principle}}</span>
+                    </div>
+                </ng-template>
+            </p-dropdown>
+        </div>
+
+        <p-floatLabel class="row gap-05" style="margin-top: 5%;">
+            <input id="requirement" type="text" pInputText [(ngModel)]="book.requirement" />
+            <label for="requirement">Strength of Principle</label>
+        </p-floatLabel>
+
+        <p-dropdown 
+                [options]="eras" 
+                [(ngModel)]="book.era" 
+                placeholder="Period" >
+                <ng-template let-era pTemplate="item">
+                    <div class="flex align-items-center">
+                        <img [src]="'/assets/images/Eras/'+ era.toLowerCase() + '.png'" width="20"/>
+                        <span> {{era}}</span>
+                    </div>
+                </ng-template>
+            </p-dropdown>
+
+            <p-floatLabel class="row gap-05" style="margin-top: 5%;">
+                <input id="notes" type="text" pInputText [(ngModel)]="book.notes" />
+                <label for="notes">Notes</label>
+            </p-floatLabel>
+
+    </div>
+    <p-footer>
+        <button type="button" pButton icon="pi pi-check" (click)="onConfirm()" label="Confirm"></button>
+        <button type="button" pButton icon="pi pi-times" (click)="onCancel()" label="Cancel"></button>
+    </p-footer>
+</p-dialog>

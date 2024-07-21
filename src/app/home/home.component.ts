@@ -1,4 +1,10 @@
-import { Component, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { ProductsService } from '../services/products.service';
 import { Product, Products, Book, Books } from '../../types';
 import { ProductComponent } from '../components/product/product.component';
@@ -8,6 +14,15 @@ import { EditPopupComponent } from '../components/edit-popup/edit-popup.componen
 import { Button, ButtonModule } from 'primeng/button';
 import { Table, TableModule } from 'primeng/table';
 import { BooksService } from '../services/books.service';
+import { TooltipModule } from 'primeng/tooltip';
+import { FloatLabelModule } from 'primeng/floatlabel';
+import { DropdownModule } from 'primeng/dropdown';
+import fixedLists from '../../principleList.json';
+import { v4 as uuidv4 } from 'uuid';
+import { InputTextModule } from 'primeng/inputtext';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+import { BookEditComponent } from '../components/book-edit/book-edit.component';
 
 @Component({
   selector: 'app-home',
@@ -19,14 +34,22 @@ import { BooksService } from '../services/books.service';
     EditPopupComponent,
     ButtonModule,
     TableModule,
+    TooltipModule,
+    FloatLabelModule,
+    DropdownModule,
+    InputTextModule,
+    ToastModule,
+    BookEditComponent,
   ],
+  providers: [MessageService],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
 export class HomeComponent {
   constructor(
     private productsService: ProductsService,
-    private booksService: BooksService
+    private booksService: BooksService,
+    private messageService: MessageService
   ) {}
 
   @ViewChild('paginator') paginator: Paginator | undefined;
@@ -39,6 +62,36 @@ export class HomeComponent {
 
   displayEditPopup: boolean = false;
   displayAddPopup: boolean = false;
+  displayMemoryTip: boolean = false;
+
+  showBookEditor: boolean = false;
+  editThisBook: Book = {
+    bookID: 0,
+    title: '',
+    memory: '',
+    principle: '',
+    requirement: '',
+    era: '',
+    notes: '',
+  };
+
+  hoverText: string = '';
+
+  newBook: Book = {
+    bookID: 0,
+    title: '',
+    memory: '',
+    principle: '',
+    requirement: '',
+    era: '',
+    notes: '',
+  };
+
+  memories: string[] = ['fear', 'impulse'];
+
+  principles: string[] = fixedLists.principleList;
+
+  eras: string[] = fixedLists.eraList;
 
   toggleEditPopup(product: Product) {
     this.selectedProduct = product;
@@ -145,6 +198,8 @@ export class HomeComponent {
       });
   }
 
+  //////////////////////////////////////////////////////////////////////////////////////////
+
   fetchBooks(page: number, perPage: number) {
     this.booksService
       .getProducts('http://localhost:3000/books', { page, perPage })
@@ -157,6 +212,65 @@ export class HomeComponent {
           console.log(error);
         },
       });
+  }
+
+  memoryHover(book: Book) {
+    this.hoverText = book.memory;
+  }
+
+  resetNewBook() {
+    this.newBook = {
+      bookID: 0,
+      title: '',
+      memory: '',
+      principle: '',
+      requirement: '',
+      era: '',
+      notes: '',
+    };
+  }
+
+  addBook() {
+    this.booksService
+      .addProduct(`http://localhost:3000/books`, this.newBook)
+      .subscribe({
+        next: (data) => {
+          console.log(data);
+          this.fetchBooks(0, this.rows);
+          this.resetPaginator();
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Book Catalogued',
+            detail: this.newBook.title + ' has been added to the record.',
+          });
+          this.resetNewBook();
+        },
+        error: (error) => {
+          console.log(error);
+        },
+      });
+  }
+
+  editBook(book: Book) {
+    console.log(book);
+    let id: number = book.bookID;
+    this.booksService
+      .editProduct(`http://localhost:3000/Books/${id}`, book)
+      .subscribe({
+        next: (data) => {
+          console.log(data);
+          this.fetchProducts(0, this.rows);
+          this.resetPaginator();
+        },
+        error: (error) => {
+          console.log(error);
+        },
+      });
+  }
+
+  openBookEditor(selectedBook: Book) {
+    this.editThisBook = selectedBook;
+    this.showBookEditor = true;
   }
 
   ngOnInit() {
