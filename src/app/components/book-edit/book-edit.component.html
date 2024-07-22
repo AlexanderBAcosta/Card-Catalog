@@ -3,8 +3,9 @@
     [(visible)]="display" 
     [modal]="true" 
     [closable]="true"
-    [style]="{ height: '50rem' }" 
-    (onHide)="onCancel()">
+    [style]="{ height: '46rem' }" 
+    (onHide)="onCancel()"
+    resizable="false">
     
 
     <div class="column gap-1">
@@ -56,7 +57,18 @@
 
     </div>
     <p-footer>
-        <button type="button" pButton icon="pi pi-check" (click)="onConfirm()" label="Confirm"></button>
-        <button type="button" pButton icon="pi pi-times" (click)="onCancel()" label="Cancel"></button>
+        <div class="column gap-1">
+            
+            <div  class="row gap-05" style="align-items: center; margin: auto">
+                <p-confirmPopup/>
+                <button type="button" severity="danger" pButton icon="pi pi-trash" (click)="confirmDelete()" #deleteButton label="Delete"></button>
+            </div>
+            <div  class="row gap-05">
+                <button type="button" pButton icon="pi pi-check" (click)="onConfirm()" label="Confirm"></button>
+                <button type="button" pButton icon="pi pi-times" (click)="onCancel()" label="Cancel"></button>
+            </div>
+        </div>
     </p-footer>
+
 </p-dialog>
+

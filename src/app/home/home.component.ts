@@ -269,8 +269,44 @@ export class HomeComponent {
   }
 
   openBookEditor(selectedBook: Book) {
-    this.editThisBook = selectedBook;
+    let tempBook: Book = {
+      bookID: selectedBook.bookID,
+      title: selectedBook.title,
+      memory: selectedBook.memory,
+      era: selectedBook.era,
+      notes: selectedBook.notes,
+      principle: selectedBook.principle,
+      requirement: selectedBook.requirement,
+    };
+    this.editThisBook = tempBook;
     this.showBookEditor = true;
+  }
+
+  checkBookDelete(book: Book) {
+    if (!book.bookID) {
+      return;
+    }
+    this.deleteBook(book.bookID);
+  }
+
+  deleteBook(id: number) {
+    this.productsService
+      .deleteProduct(`http://localhost:3000/books/${id}`)
+      .subscribe({
+        next: (data) => {
+          console.log(data);
+          this.fetchProducts(0, this.rows);
+          this.resetPaginator();
+          this.messageService.add({
+            severity: 'danger',
+            summary: 'Book Deleted',
+            detail: this.newBook.title + ' has been stricken from the archive.',
+          });
+        },
+        error: (error) => {
+          console.log(error);
+        },
+      });
   }
 
   ngOnInit() {

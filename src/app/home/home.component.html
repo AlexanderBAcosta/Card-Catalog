@@ -1,8 +1,10 @@
 <p-toast/>
 <app-book-edit 
-[(display)]=showBookEditor
-[book]=editThisBook
-(confirm)=editBook($event)/>
+    [(display)]=showBookEditor
+    [book]=editThisBook
+    (confirm)="editBook($event)"
+    (delete)="checkBookDelete($event)"
+/>
 
 <div class="column gap-1">
     <!-- Add Product Button-->
@@ -25,7 +27,8 @@
     </div> -->
 
     <!-- Add Book Section-->
-    <div >
+    <div>
+        <div class="row gap-1">
         <p-floatLabel style="float:left" >
             <input id="title" type="text" pInputText [(ngModel)]="newBook.title" />
             <label for="title">Title</label>
