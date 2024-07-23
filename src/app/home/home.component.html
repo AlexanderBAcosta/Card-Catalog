@@ -85,7 +85,7 @@
         <ng-template pTemplate="header">
             <tr>
                 <th>ID</th>
-                <th>Title</th>
+                <th style="width:15%">Title</th>
                 <th>Memory</th>
                 <th>Principle</th>
                 <th>Requirement</th>
@@ -102,7 +102,7 @@
                         <img src='/assets/images/Principles/unknown.png' width = 30/>
                     </div>
                 {{ book.memory }}</td>
-                <td><img src="/assets/images/Principles/{{book.principle}}.png" width="40" onerror="this.onerror=null;this.src='/assets/images/Principles/unknown.png'"/></td>
+                <td><img [src]="'/assets/images/Principles/' + book.principle.toLowerCase() + '.png'" width="40" onerror="this.onerror=null;this.src='/assets/images/Principles/unknown.png'"/></td>
                 <td> {{book.requirement}} </td>
                 <td> {{book.era}} </td>
                 <td> {{book.notes}} </td>
