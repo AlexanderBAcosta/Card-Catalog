@@ -5,12 +5,10 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { ProductsService } from '../services/products.service';
-import { Product, Products, Book, Books } from '../../types';
-import { ProductComponent } from '../components/product/product.component';
+import { Book, Books } from '../../types';
 import { CommonModule } from '@angular/common';
 import { Paginator, PaginatorModule } from 'primeng/paginator';
-import { EditPopupComponent } from '../components/edit-popup/edit-popup.component';
+
 import { Button, ButtonModule } from 'primeng/button';
 import { Table, TableModule } from 'primeng/table';
 import { BooksService } from '../services/books.service';
@@ -28,10 +26,8 @@ import { BookEditComponent } from '../components/book-edit/book-edit.component';
   selector: 'app-home',
   standalone: true,
   imports: [
-    ProductComponent,
     CommonModule,
     PaginatorModule,
-    EditPopupComponent,
     ButtonModule,
     TableModule,
     TooltipModule,
@@ -47,14 +43,12 @@ import { BookEditComponent } from '../components/book-edit/book-edit.component';
 })
 export class HomeComponent {
   constructor(
-    private productsService: ProductsService,
     private booksService: BooksService,
     private messageService: MessageService
   ) {}
 
   @ViewChild('paginator') paginator: Paginator | undefined;
 
-  products: Product[] = [];
   books: Book[] = [];
 
   totalRecords: number = 0;
@@ -66,25 +60,27 @@ export class HomeComponent {
 
   showBookEditor: boolean = false;
   editThisBook: Book = {
-    bookID: 0,
+    _id: '',
     title: '',
     memory: '',
     principle: '',
     requirement: '',
     era: '',
     notes: '',
+    createdTime: new Date(),
   };
 
   hoverText: string = '';
 
   newBook: Book = {
-    bookID: 0,
+    _id: null,
     title: '',
     memory: '',
     principle: '',
     requirement: '',
     era: '',
     notes: '',
+    createdTime: new Date(),
   };
 
   memories: string[] = ['fear', 'impulse'];
@@ -93,125 +89,28 @@ export class HomeComponent {
 
   eras: string[] = fixedLists.eraList;
 
-  toggleEditPopup(product: Product) {
-    this.selectedProduct = product;
-    this.displayEditPopup = true;
-  }
-
-  toggleDeletePopup(product: Product) {
-    if (!product.id) {
-      return;
-    }
-    this.deleteProduct(product.id);
-  }
-
   toggleAddPopup() {
     this.displayAddPopup = true;
   }
 
-  selectedProduct: Product = {
-    id: 0,
-    name: '',
-    image: '',
-    price: '',
-    rating: 0,
-  };
-
-  onConfirmEdit(product: Product) {
-    this.editProduct(product, this.selectedProduct.id ?? 0);
-    this.displayEditPopup = false;
-  }
-
-  onConfirmAdd(product: Product) {
-    this.addProduct(product);
-    this.displayEditPopup = false;
-  }
-
-  onProductOutpout(product: Product) {
-    console.log(product, 'Output');
-  }
-
   onPageChange(event: any) {
-    this.fetchBooks(event.page, event.rows);
+    this.fetchBooks;
   }
 
   resetPaginator() {
     this.paginator?.changePage(0);
   }
 
-  fetchProducts(page: number, perPage: number) {
-    this.productsService
-      .getProducts('http://localhost:3000/clothes', { page, perPage })
-      .subscribe({
-        next: (data: Products) => {
-          this.products = data.items;
-          this.totalRecords = data.total;
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
-  }
-
-  editProduct(product: Product, id: number) {
-    this.productsService
-      .editProduct(`http://localhost:3000/clothes/${id}`, product)
-      .subscribe({
-        next: (data) => {
-          console.log(data);
-          this.fetchProducts(0, this.rows);
-          this.resetPaginator();
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
-  }
-
-  deleteProduct(id: number) {
-    this.productsService
-      .deleteProduct(`http://localhost:3000/clothes/${id}`)
-      .subscribe({
-        next: (data) => {
-          console.log(data);
-          this.fetchProducts(0, this.rows);
-          this.resetPaginator();
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
-  }
-
-  addProduct(product: Product) {
-    this.productsService
-      .addProduct(`http://localhost:3000/clothes`, product)
-      .subscribe({
-        next: (data) => {
-          console.log(data);
-          this.fetchProducts(0, this.rows);
-          this.resetPaginator();
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
-  }
-
   //////////////////////////////////////////////////////////////////////////////////////////
 
-  fetchBooks(page: number, perPage: number) {
-    this.booksService
-      .getProducts('http://localhost:3000/books', { page, perPage })
-      .subscribe({
-        next: (data: Books) => {
-          this.books = data.items;
-          this.totalRecords = data.total;
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
+  fetchBooks() {
+    this.booksService.getBooks().subscribe({
+      next: (data) => {
+        console.log(data);
+        this.books = data;
+        this.totalRecords = data.length;
+      },
+    });
   }
 
   memoryHover(book: Book) {
@@ -220,97 +119,93 @@ export class HomeComponent {
 
   resetNewBook() {
     this.newBook = {
-      bookID: 0,
+      _id: '',
       title: '',
       memory: '',
       principle: '',
       requirement: '',
       era: '',
       notes: '',
+      createdTime: new Date(),
     };
   }
 
   addBook() {
-    this.booksService
-      .addProduct(`http://localhost:3000/books`, this.newBook)
-      .subscribe({
-        next: (data) => {
-          console.log(data);
-          this.fetchBooks(0, this.rows);
-          this.resetPaginator();
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Book Catalogued',
-            detail: this.newBook.title + ' has been added to the record.',
-          });
-          this.resetNewBook();
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
+    this.newBook.createdTime = new Date();
+    this.booksService.addBook(this.newBook).subscribe({
+      next: (data) => {
+        console.log(data);
+        this.fetchBooks;
+        this.resetPaginator();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Book Catalogued',
+          detail: this.newBook.title + ' has been added to the record.',
+        });
+        this.resetNewBook();
+      },
+      error: (error) => {
+        console.log(error);
+      },
+    });
   }
 
   editBook(book: Book) {
     console.log(book);
-    let id: number = book.bookID;
-    this.booksService
-      .editProduct(`http://localhost:3000/Books/${id}`, book)
-      .subscribe({
-        next: (data) => {
-          console.log(data);
-          this.fetchProducts(0, this.rows);
-          this.resetPaginator();
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
+    let id: string = book._id!;
+    this.booksService.editBook(book).subscribe({
+      next: (data) => {
+        console.log(data);
+        this.fetchBooks;
+        this.resetPaginator();
+      },
+      error: (error) => {
+        console.log(error);
+      },
+    });
   }
 
   openBookEditor(selectedBook: Book) {
     let tempBook: Book = {
-      bookID: selectedBook.bookID,
+      _id: selectedBook._id,
       title: selectedBook.title,
       memory: selectedBook.memory,
       era: selectedBook.era,
       notes: selectedBook.notes,
       principle: selectedBook.principle,
       requirement: selectedBook.requirement,
+      createdTime: selectedBook.createdTime,
     };
     this.editThisBook = tempBook;
     this.showBookEditor = true;
   }
 
   checkBookDelete(book: Book) {
-    if (!book.bookID) {
+    if (!book._id) {
       return;
     }
-    this.deleteBook(book.bookID);
+    this.deleteBook(book._id);
   }
 
-  deleteBook(id: number) {
-    this.productsService
-      .deleteProduct(`http://localhost:3000/books/${id}`)
-      .subscribe({
-        next: (data) => {
-          console.log(data);
-          this.fetchProducts(0, this.rows);
-          this.resetPaginator();
-          this.messageService.add({
-            severity: 'danger',
-            summary: 'Book Deleted',
-            detail: this.newBook.title + ' has been stricken from the archive.',
-          });
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
+  deleteBook(id: string) {
+    this.booksService.deleteBook(id).subscribe({
+      next: (data) => {
+        console.log(data);
+        this.fetchBooks;
+        this.resetPaginator();
+        this.messageService.add({
+          severity: 'danger',
+          summary: 'Book Deleted',
+          detail: this.newBook.title + ' has been stricken from the archive.',
+        });
+      },
+      error: (error) => {
+        console.log(error);
+      },
+    });
   }
 
   ngOnInit() {
-    //this.fetchProducts(0, this.rows);
-    this.fetchBooks(0, this.rows);
+    this.fetchBooks();
   }
 }

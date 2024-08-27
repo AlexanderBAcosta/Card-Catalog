@@ -41,13 +41,14 @@ export class BookEditComponent {
   @Output() confirm = new EventEmitter<any>();
   @Output() delete = new EventEmitter<Book>();
   @Input() book: Book = {
-    bookID: 0,
+    _id: '',
     era: '',
     memory: '',
     notes: '',
     principle: '',
     requirement: '',
     title: '',
+    createdTime: new Date(),
   };
 
   @Input() header: string = this.book.title;
